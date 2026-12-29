@@ -1,2 +1,95 @@
-<h1>Telebirr Subscription Works!</h1>
-<p>Owner: Ephrem Kedir - PIN 5515</p>
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telebirr Subscription - Amharic Cash Book</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial;background:#FFFDF5;color:#222;margin:0;padding:0 0 30px}
+.tibeb{height:12px;background:repeating-linear-gradient(90deg,#078930 0 22px,#FCDD09 22px 44px,#DA121A 44px 66px)}
+.top{background:#fff;padding:14px;text-align:center}
+.top h1{margin:0;color:#078930;font-size:26px}
+.top p{margin:4px;color:#555;font-size:14px}
+.adminBtn{position:fixed;top:14px;right:12px;z-index:99;background:#222;color:#fff;border:0;padding:10px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+.card{background:#fff;border:2px solid #FCDD09;border-radius:16px;padding:14px;margin:12px}
+button{width:100%;padding:13px;border:0;border-radius:12px;font-weight:bold;cursor:pointer;margin-top:8px;font-size:16px}
+.green{background:#078930;color:#fff} .gold{background:#FCDD09;color:#222} .red{background:#DA121A;color:#fff} .dark{background:#222;color:#fff}
+input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #ddd;font-size:15px}
+.small{font-size:13px;color:#555} .big{font-size:36px;font-weight:bold;text-align:center;margin:6px 0}
+.hidden{display:none}
+.pill{display:inline-block;background:#078930;color:#fff;padding:4px 12px;border-radius:20px;font-size:13px}
+.trialBtns{display:flex;gap:8px} .trialBtns button{flex:1}
+.trialBtns .active{outline:3px solid #078930}
+</style>
+</head>
+<body>
+<div class="tibeb"></div>
+<button class="adminBtn" onclick="showAdmin()">ADMIN</button>
+<div class="top">
+<h1>🎬 Telebirr Subscription</h1>
+<p>Amharic Cash Book - 3 Days Free Trial, then $5</p>
+<span class="pill" id="myStatus">Checking...</span>
+</div>
+<div class="card">
+<p class="small" style="text-align:center">Choose Your Plan</p>
+<div class="big">$5</div>
+<p style="text-align:center">Per Month</p>
+<div class="trialBtns">
+<button id="btn3" class="gold active" onclick="setTrial(3)">3 Days Free</button>
+<button id="btn7" class="gold" onclick="setTrial(7)">7 Days</button>
+</div>
+<p class="small" id="trialText">You get 3 days free trial. After that, pay $5.</p>
+<button class="green" onclick="startTrial()">Start Free Trial</button>
+</div>
+<div class="card">
+<h2>Pay with Telebirr</h2>
+<p>Telebirr Number: <b>+251 911 1XX XXX</b></p>
+<p class="small">After you pay, send screenshot to WhatsApp: +211 981 788 808 / +211 921 882 007</p>
+<input id="payName" placeholder="Your Name">
+<input id="payPhone" placeholder="Your Phone">
+<button class="gold" onclick="pay()">I Paid $5 - Send Screenshot</button>
+<p id="payMsg" class="small"></p>
+</div>
+<div class="card hidden" id="pinBox">
+<h2>Admin Login</h2>
+<input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN - 5515">
+<button class="dark" onclick="checkPin()">Unlock Control Panel</button>
+<p id="pinMsg" class="small"></p>
+</div>
+<div class="card hidden" id="adminBox">
+<h2>CONTROL PANEL - Owner Only</h2>
+<p class="small">PIN is 5515. Only Ephrem can see this.</p>
+<h3>1. Unlock Yourself</h3>
+<button class="green" onclick="unlockOwner()">Unlock ME As Owner / Lifetime</button>
+<h3>2. Approve Subscriber Who Paid $5</h3>
+<input id="subName" placeholder="Subscriber Name">
+<input id="subPhone" placeholder="Subscriber Phone">
+<select id="subDays"><option value="30">30 Days - $5</option><option value="90">90 Days</option><option value="9999">Lifetime - Owner Only</option></select>
+<button class="gold" onclick="addSub()">Approve / Renew</button>
+<h3>3. All Subscribers</h3>
+<div id="subList"></div>
+<button class="red" onclick="lockAdmin()">Lock Admin</button>
+</div>
+<div class="tibeb"></div>
+<p style="text-align:center" class="small">Owner: Ephrem Kedir | Amharic Cash Book<br>Made in Ethiopia</p>
+<script>
+const PIN="5515";
+let trialDays=3;
+let subs=JSON.parse(localStorage.getItem('tc_subs')||'[]');
+let owner=localStorage.getItem('tc_owner')==='1';
+function save(){localStorage.setItem('tc_subs',JSON.stringify(subs));}
+function setTrial(d){trialDays=d; document.getElementById('btn3').classList.toggle('active',d===3); document.getElementById('btn7').classList.toggle('active',d===7); document.getElementById('trialText').innerText='You get '+d+' days free trial. After that, pay $5.';}
+function showAdmin(){document.getElementById('pinBox').classList.remove('hidden'); window.scrollTo(0,document.getElementById('pinBox').offsetTop-20);}
+function checkPin(){if(document.getElementById('pinInput').value===PIN){document.getElementById('adminBox').classList.remove('hidden'); document.getElementById('pinMsg').innerText='Welcome Owner.'; renderSubs();}else{document.getElementById('pinMsg').innerText='Wrong PIN.';}}
+function lockAdmin(){document.getElementById('adminBox').classList.add('hidden'); document.getElementById('pinBox').classList.add('hidden'); document.getElementById('pinInput').value='';}
+function unlockOwner(){localStorage.setItem('tc_owner','1'); owner=true; updateStatus(); alert('Done! You are Owner / Lifetime.');}
+function addSub(){let n=document.getElementById('subName').value; let p=document.getElementById('subPhone').value; let d=document.getElementById('subDays').value; if(!n||!p){alert('Add Name + Phone');return;} let exp=new Date(); exp.setDate(exp.getDate()+parseInt(d)); let f=subs.find(s=>s.phone===p); if(f){f.name=n; f.exp=exp.toISOString(); f.status='Active';} else{subs.push({name:n,phone:p,exp:exp.toISOString(),status:'Active'});} save(); renderSubs(); alert(n+' approved until '+exp.toDateString());}
+function removeSub(i){subs.splice(i,1); save(); renderSubs();}
+function renderSubs(){let h=''; if(subs.length===0) h='<p>No subscribers yet.</p>'; subs.forEach((s,i)=>{h+='<div style="border-bottom:1px solid #eee;padding:8px 0"><b>'+s.name+'</b> - '+s.phone+'<br>Expires: '+new Date(s.exp).toDateString()+' - '+s.status+'<br><button style="width:auto;padding:8px 12px" class="red" onclick="removeSub('+i+')">Remove</button></div>';}); document.getElementById('subList').innerHTML=h;}
+function updateStatus(){if(owner){document.getElementById('myStatus').innerText='OWNER - Lifetime Active';} else{document.getElementById('myStatus').innerText='Trial / Free User - Tap ADMIN if you are Owner';}}
+function startTrial(){alert('Free Trial Started for '+trialDays+' days. Enjoy!');}
+function pay(){window.open('https://wa.me/211981788808?text=Hello, I paid $5 for Cash Book. My name is: ','_blank');}
+updateStatus();
+</script>
+</body>
+</html>
