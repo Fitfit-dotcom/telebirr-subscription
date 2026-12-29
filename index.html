@@ -39,7 +39,8 @@ input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px 
 <button id="btn7" class="gold" onclick="setTrial(7)">7 Days</button>
 </div>
 <p class="small" id="trialText">You get 3 days free trial. After that, pay $5.</p>
-<button class="green" onclick="startTrial()">Start Free Trial</button>
+<button class="green" onclick="startTrial()">Start Free Trial - Open Cash Book</button>
+<button class="gold" onclick="openApp()">Open Cash Book App</button>
 </div>
 <div class="card">
 <h2>Pay with Telebirr</h2>
@@ -52,13 +53,13 @@ input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px 
 </div>
 <div class="card hidden" id="pinBox">
 <h2>Admin Login</h2>
-<input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN - 5515">
+<input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN">
 <button class="dark" onclick="checkPin()">Unlock Control Panel</button>
 <p id="pinMsg" class="small"></p>
 </div>
 <div class="card hidden" id="adminBox">
 <h2>CONTROL PANEL - Owner Only</h2>
-<p class="small">PIN is 5515. Only Ephrem can see this.</p>
+<p class="small">Owner Only.</p>
 <h3>1. Unlock Yourself</h3>
 <button class="green" onclick="unlockOwner()">Unlock ME As Owner / Lifetime</button>
 <h3>2. Approve Subscriber Who Paid $5</h3>
@@ -87,7 +88,8 @@ function addSub(){let n=document.getElementById('subName').value; let p=document
 function removeSub(i){subs.splice(i,1); save(); renderSubs();}
 function renderSubs(){let h=''; if(subs.length===0) h='<p>No subscribers yet.</p>'; subs.forEach((s,i)=>{h+='<div style="border-bottom:1px solid #eee;padding:8px 0"><b>'+s.name+'</b> - '+s.phone+'<br>Expires: '+new Date(s.exp).toDateString()+' - '+s.status+'<br><button style="width:auto;padding:8px 12px" class="red" onclick="removeSub('+i+')">Remove</button></div>';}); document.getElementById('subList').innerHTML=h;}
 function updateStatus(){if(owner){document.getElementById('myStatus').innerText='OWNER - Lifetime Active';} else{document.getElementById('myStatus').innerText='Trial / Free User - Tap ADMIN if you are Owner';}}
-function startTrial(){alert('Free Trial Started for '+trialDays+' days. Enjoy!');}
+function startTrial(){localStorage.setItem('tc_trial_start',new Date().toISOString()); localStorage.setItem('tc_trial_days',trialDays); window.open('https://amharic-cash-book.netlify.app/','_blank');}
+function openApp(){window.open('https://amharic-cash-book.netlify.app/','_blank');}
 function pay(){window.open('https://wa.me/211981788808?text=Hello, I paid $5 for Cash Book. My name is: ','_blank');}
 updateStatus();
 </script>
